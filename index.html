@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="YEGNA BET — football news, fixtures, results and match analysis.">
+  <title>YEGNA BET | Sports Information</title>
+  <style>
+    :root {
+      --navy: #071426;
+      --navy-2: #10233b;
+      --gold: #e8bc50;
+      --white: #fff;
+      --muted: #aab8ca;
+      --panel: #132943;
+      --line: rgba(255,255,255,.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--white);
+      background: var(--navy);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, 92%); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(7,20,38,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .nav {
+      min-height: 76px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+    }
+    .brand { font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
+    .brand span { color: var(--gold); }
+    nav { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: .94rem; }
+    nav a:hover { color: var(--gold); }
+    .hero {
+      padding: 86px 0 72px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(232,188,80,.18), transparent 28%),
+        linear-gradient(120deg, #071426 35%, #102943 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow { color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: .78rem; }
+    h1 { max-width: 760px; margin: 14px 0; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.05; }
+    .hero p { max-width: 650px; color: var(--muted); font-size: 1.1rem; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .button {
+      display: inline-block; padding: 12px 20px; border-radius: 7px;
+      background: var(--gold); color: var(--navy); font-weight: 800;
+    }
+    .button.secondary { background: transparent; color: var(--white); border: 1px solid var(--line); }
+    section { padding: 58px 0; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 22px; }
+    h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 22px;
+    }
+    .card h3 { margin: 8px 0; }
+    .tag { color: var(--gold); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+    .match { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .match:last-child { border-bottom: 0; }
+    .teams { font-weight: 700; }
+    .time { color: var(--muted); font-size: .88rem; text-align: right; }
+    .notice { border-left: 3px solid var(--gold); background: rgba(232,188,80,.08); padding: 16px 18px; color: var(--muted); }
+    footer { padding: 30px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .nav { align-items: flex-start; flex-direction: column; padding: 16px 0; gap: 10px; }
+      nav { gap: 14px; }
+      .hero { padding: 62px 0; }
+      .grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#home">YEGNA <span>BET</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#sports">Sports</a>
+        <a href="#fixtures">Fixtures</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="eyebrow">The game. The insight. The community.</div>
+        <h1>Follow every moment of the game.</h1>
+        <p>YEGNA BET brings football fans together with sports news, match schedules, results and thoughtful match analysis — all in one place.</p>
+        <div class="actions">
+          <a class="button" href="#fixtures">Explore fixtures</a>
+          <a class="button secondary" href="#analysis">Read analysis</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sports">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">Explore</div><h2>Sports coverage</h2></div>
+          <p class="muted">More sports and competitions can be added as the platform grows.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="tag">01 / Football</div><h3>Football</h3><p class="muted">League news, fixtures, results and team updates.</p></article>
+          <article class="card"><div class="tag">02 / Global</div><h3>International competitions</h3><p class="muted">Follow major tournaments and national teams.</p></article>
+          <article class="card"><div class="tag">03 / Community</div><h3>Sports stories</h3><p class="muted">People, clubs and moments shaping the world of sport.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="fixtures" style="background:var(--navy-2)">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">Match centre</div><h2>Featured fixtures</h2></div>
+          <span class="muted">Sample layout — connect a verified sports-data source before publishing live schedules.</span>
+        </div>
+        <div class="card">
+          <div class="match"><div class="teams">Home Team <span class="muted">vs</span> Away Team</div><div class="time">Fixture data coming soon</div></div>
+          <div class="match"><div class="teams">Club A <span class="muted">vs</span> Club B</div><div class="time">Fixture data coming soon</div></div>
+          <div class="match"><div class="teams">National Team A <span class="muted">vs</span> National Team B</div><div class="time">Fixture data coming soon</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analysis">
+      <div class="container">
+        <div class="section-heading"><div><div class="eyebrow">Beyond the score</div><h2>News & match analysis</h2></div></div>
+        <div class="grid">
+          <article class="card"><div class="tag">Team focus</div><h3>What makes a strong team?</h3><p class="muted">Explore tactics, teamwork, form and the decisions that shape performances.</p></article>
+          <article class="card"><div class="tag">Match guide</div><h3>Understanding the numbers</h3><p class="muted">Learn how possession, shots, passing and other statistics describe a match.</p></article>
+          <article class="card"><div class="tag">Latest stories</div><h3>Sports headlines</h3><p class="muted">A dedicated space for verified sports reporting and club updates.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" style="background:var(--navy-2)">
+      <div class="container">
+        <div class="eyebrow">Our brand</div>
+        <h2>About YEGNA BET</h2>
+        <p class="muted" style="max-width:760px">YEGNA BET is a sports-information brand designed to make following the game clear, engaging and accessible. This starter website is an informational experience; it does not accept wagers or process gambling payments.</p>
+        <div class="notice">Sports information can change quickly. Always verify fixtures, results and statistics with reliable, up-to-date sources.</div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="eyebrow">Get in touch</div>
+        <h2>Contact</h2>
+        <p class="muted">Add your official business email and support channels here before launch.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="year"></span> YEGNA BET. All rights reserved. <span class="muted">Sports information website.</span></div>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

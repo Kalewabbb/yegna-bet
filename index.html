@@ -179,7 +179,7 @@
       var URL = "https://upteuxhuzejrdvewynsp.supabase.co";
       var KEY = "sb_publishable_nEnUm7vh8cJjgLE3GX1fOw_G0tVh-Wv";
       var box = document.getElementById("fixtureList");
-      var query = "select=id,kickoff_at,status,home_score,away_score,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)&order=kickoff_at.asc&limit=8";
+      var query = "select=id,kickoff_at,status,home_score,away_score,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)&order=kickoff_at.desc&limit=50";
 
       function row(left, right) {
         var d = document.createElement("div"); d.className = "match";
@@ -193,7 +193,7 @@
       function render(list) {
         box.textContent = "";
         if (!list.length) { box.appendChild(row(text("No fixtures published yet. Check back soon.", "muted"), text(""))); return; }
-        list.forEach(function (m) {
+        list.sort(function (a, b) {\n          var rank = { live: 0, scheduled: 1, finished: 2 };\n          var ar = rank[a.status] === undefined ? 3 : rank[a.status];\n          var br = rank[b.status] === undefined ? 3 : rank[b.status];\n          if (ar !== br) return ar - br;\n          var at = new Date(a.kickoff_at).getTime();\n          var bt = new Date(b.kickoff_at).getTime();\n          return ar === 2 ? bt - at : at - bt;\n        });\n        list.forEach(function (m) {
           var left = document.createElement("span");
           left.appendChild(text(name(m.home) + " vs " + name(m.away)));
           if (m.home_score != null && m.away_score != null) left.appendChild(text(m.home_score + " - " + m.away_score, "score"));

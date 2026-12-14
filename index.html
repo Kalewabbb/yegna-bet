@@ -108,7 +108,7 @@
         <div class="actions">
           <a class="button" href="#fixtures">Explore fixtures</a>
           <a class="button secondary" href="#analysis">Read analysis</a>
-          <a class="button secondary" href="play.html">Play with virtual ETB</a>
+          <a class="button secondary" href="#fixtures">Explore the match centre</a>
         </div>
       </div>
     </section>
@@ -131,7 +131,13 @@
       <div class="container">
         <div class="section-heading">
           <div><div class="eyebrow">Match centre</div><h2>Featured fixtures</h2></div>
-          <span class="muted">Live scores refresh automatically.</span>
+          <span class="muted">Live scores refresh automatically · Updated from match records</span>
+        </div>
+        <div class="notice" style="margin-bottom:16px">Illustrative match information — not betting odds. Scores and match status are provided for sports information only.</div>
+        <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px">
+          <div class="card"><div class="tag">Live now</div><h2 id="liveCount">—</h2></div>
+          <div class="card"><div class="tag">Upcoming</div><h2 id="upcomingCount">—</h2></div>
+          <div class="card"><div class="tag">Completed</div><h2 id="finishedCount">—</h2></div>
         </div>
         <div class="card" id="fixtureList" aria-live="polite">
           <div class="match"><div class="teams muted">Loading fixtures…</div></div>
@@ -192,8 +198,20 @@
 
       function render(list) {
         box.textContent = "";
+        document.getElementById("liveCount").textContent = list.filter(function (m) { return m.status === "live"; }).length;
+        document.getElementById("upcomingCount").textContent = list.filter(function (m) { return m.status === "scheduled"; }).length;
+        document.getElementById("finishedCount").textContent = list.filter(function (m) { return m.status === "finished"; }).length;
         if (!list.length) { box.appendChild(row(text("No fixtures published yet. Check back soon.", "muted"), text(""))); return; }
-        list.sort(function (a, b) {\n          var rank = { live: 0, scheduled: 1, finished: 2 };\n          var ar = rank[a.status] === undefined ? 3 : rank[a.status];\n          var br = rank[b.status] === undefined ? 3 : rank[b.status];\n          if (ar !== br) return ar - br;\n          var at = new Date(a.kickoff_at).getTime();\n          var bt = new Date(b.kickoff_at).getTime();\n          return ar === 2 ? bt - at : at - bt;\n        });\n        list.forEach(function (m) {
+        list.sort(function (a, b) {
+          var rank = { live: 0, scheduled: 1, finished: 2 };
+          var ar = rank[a.status] === undefined ? 3 : rank[a.status];
+          var br = rank[b.status] === undefined ? 3 : rank[b.status];
+          if (ar !== br) return ar - br;
+          var at = new Date(a.kickoff_at).getTime();
+          var bt = new Date(b.kickoff_at).getTime();
+          return ar === 2 ? bt - at : at - bt;
+        });
+        list.forEach(function (m) {
           var left = document.createElement("span");
           left.appendChild(text(name(m.home) + " vs " + name(m.away)));
           if (m.home_score != null && m.away_score != null) left.appendChild(text(m.home_score + " - " + m.away_score, "score"));

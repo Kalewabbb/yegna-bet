@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>YEGNA BET | Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#132943;--gold:#e8bc50;--text:#fff;--muted:#aab8ca;--line:#29405a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 10%,#173654,var(--bg) 48%);color:var(--text);font:16px/1.5 system-ui,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(460px,100%)}a{color:var(--gold);text-decoration:none}.brand{font-weight:900;letter-spacing:1.5px;font-size:1.35rem;margin-bottom:20px}.brand span{color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 18px 50px #0004}h1{margin:0 0 6px;font-size:1.8rem}.muted{color:var(--muted)}label{display:block;margin:14px 0 6px;color:var(--muted);font-size:.9rem}input{width:100%;padding:13px;border-radius:8px;border:1px solid var(--line);background:#08182a;color:white;font:inherit}button{border:1px solid var(--gold);background:var(--gold);color:#17130a;padding:12px 15px;border-radius:8px;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:14px}button.secondary{background:transparent;color:white;border-color:var(--line)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status{min-height:24px;margin:12px 0;color:#8ee0ad}.error{color:#ff9b91}.divider{border:0;border-top:1px solid var(--line);margin:20px 0}.notice{font-size:.86rem;background:#0b1d31;padding:12px;border-radius:8px;color:var(--muted)}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<div class="brand">YEGNA <span>BET</span></div>
+<section class="card">
+<h1 id="heading">Your account</h1>
+<p class="muted">Sign in to your YEGNA sports-information account or create a new account.</p>
+<form id="authForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+<div class="actions"><button id="signin" type="submit">Sign in</button><button id="signup" class="secondary" type="button">Create account</button></div>
+<button id="reset" class="secondary" type="button">Send password reset email</button>
+</form>
+<div id="signedIn" hidden><p id="welcome" class="muted"></p><button id="signout" type="button">Sign out</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<hr class="divider">
+<div class="notice"><strong>Fingerprint / face unlock:</strong> This browser can report biometric-capable devices, but secure passkey login needs a server-side challenge and verification endpoint. It is not enabled yet; this page will not pretend that fingerprint login is working.</div>
+<p style="margin-bottom:0"><a href="./index.html">← Back to YEGNA home</a></p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const URL='https://upteuxhuzejrdvewynsp.supabase.co';
+const KEY='sb_publishable_nEnUm7vh8cJjgLE3GX1fOw_G0tVh-Wv';
+const $=id=>document.getElementById(id);
+const client=window.supabase.createClient(URL,KEY);
+function say(message,error){$('status').textContent=message;$('status').className=error?'status error':'status'}
+function credentials(){const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){say('Enter a valid email and a password with at least 8 characters.',true);return null}return{email,password}}
+function render(user){$('authForm').hidden=!!user;$('signedIn').hidden=!user;$('heading').textContent=user?'You are signed in':'Your account';if(user)$('welcome').textContent='Signed in as '+user.email}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const c=credentials();if(!c)return;const{error}=await client.auth.signInWithPassword(c);if(error)say(error.message,true);else say('Signed in successfully.')});
+$('signup').addEventListener('click',async()=>{const c=credentials();if(!c)return;const{data,error}=await client.auth.signUp(c);if(error)say(error.message,true);else say(data.session?'Account created and signed in.':'Account created. Check your email to confirm it.')});
+$('reset').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){say('Enter your email address first.',true);return}const{error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)say(error.message,true);else say('If the account exists, a password-reset email has been sent.')});
+$('signout').addEventListener('click',async()=>{const{error}=await client.auth.signOut();if(error)say(error.message,true);else say('Signed out.')});
+client.auth.onAuthStateChange((event,session)=>render(session&&session.user));
+client.auth.getSession().then(({data,error})=>{if(error)say(error.message,true);render(data.session&&data.session.user)});
+})();
+</script>
+</body></html>

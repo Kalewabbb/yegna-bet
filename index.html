@@ -12,6 +12,7 @@
 @media(max-width:850px){.links{display:none;position:absolute;top:76px;left:0;right:0;background:#071426;padding:20px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu{display:block}.nav-cta{display:none}.hero-grid,.about,.contact-grid{grid-template-columns:1fr}.hero{padding:52px 0 35px}.hero-art{min-height:260px}.match-grid,.news-grid{grid-template-columns:repeat(2,1fr)}.league-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.section{padding:43px 0}.section-head{align-items:start;flex-direction:column}.match-grid,.news-grid,.feature-grid{grid-template-columns:1fr}.hero h1{letter-spacing:-1.4px}.hero-art{min-height:220px}.orb{width:215px}.orb strong{font-size:55px}.league-grid{grid-template-columns:1fr 1fr}.league{padding:13px 10px}.league-icon{width:35px;height:35px}.topline .wrap{font-size:10px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 </head>
 <body>
 <div class="topline"><div class="wrap"><span>YEGNA BET SPORTS CENTRE</span><span>Fixtures • Results • Statistics • Sports stories</span></div></div>
@@ -54,5 +55,33 @@ document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('cl
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const subject=encodeURIComponent('YEGNA BET website enquiry');const body=encodeURIComponent('Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\n\n'+d.get('message'));document.getElementById('formNote').textContent='Your email application should open with the message prepared. Add the official support email when it is available.';window.location.href='mailto:?subject='+subject+'&body='+body;});
 </script>
+
+<script>
+(async function loadPublishedSportsContent(){
+ const api=window.supabase.createClient('https://upteuxhuzejrdvewynsp.supabase.co','sb_publishable_nEnUm7vh8cJjgLE3GX1fOw_Gv');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const dateText=v=>{if(!v)return 'Time to be confirmed';const d=new Date(v);return isNaN(d)?'Time to be confirmed':d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})};
+ try{
+  const [compsR,teamsR,matchesR,articlesR]=await Promise.all([
+   api.from('competitions').select('id,name,country,season').eq('is_published',true).order('name'),
+   api.from('teams').select('id,name,country,competition_id').eq('is_published',true).order('name'),
+   api.from('matches').select('id,competition_id,home_team_id,away_team_id,kickoff_at,status,home_score,away_score,venue').eq('is_published',true).order('kickoff_at',{ascending:true}).limit(30),
+   api.from('articles').select('id,title,category,summary,body,cover_image_url,published_at,slug').eq('status','published').order('published_at',{ascending:false}).limit(6)
+  ]);
+  for(const r of [compsR,teamsR,matchesR,articlesR])if(r.error)throw r.error;
+  const comps=compsR.data||[],teams=teamsR.data||[],matches=matchesR.data||[],articles=articlesR.data||[];
+  const compMap=new Map(comps.map(x=>[x.id,x])),teamMap=new Map(teams.map(x=>[x.id,x]));
+  const leagueGrid=document.querySelector('.league-grid');
+  if(leagueGrid){leagueGrid.innerHTML=comps.length?comps.map(x=>'<div class="league"><div class="league-icon">🏆</div><div><b>'+esc(x.name)+'</b><small>'+esc([x.country,x.season].filter(Boolean).join(' · '))+'</small></div></div>').join():'<div class="notice">No competitions have been published yet. Check back soon.</div>'}
+  const matchGrid=document.getElementById('matchGrid');
+  const filterBar=document.querySelector('.toolbar');
+  if(filterBar){const countries=[...new Set(matches.map(m=>compMap.get(m.competition_id)?.country).filter(Boolean))];filterBar.innerHTML='<button class="filter active" data-live-filter="all">All</button>'+countries.map(x=>'<button class="filter" data-live-filter="'+esc(x)+'">'+esc(x)+'</button>').join();filterBar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{filterBar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');matchGrid.querySelectorAll('.match').forEach(card=>card.classList.toggle('hidden',b.dataset.liveFilter!=='all'&&card.dataset.country!==b.dataset.liveFilter))}))}
+  if(matchGrid){matchGrid.innerHTML=matches.length?matches.map(m=>{const home=teamMap.get(m.home_team_id),away=teamMap.get(m.away_team_id),comp=compMap.get(m.competition_id);if(!home||!away)return '';const finished=m.status==='finished';const score=finished?(m.home_score??'—')+' - '+(m.away_score??'—'):'VS';return '<article class="match" data-country="'+esc(comp?.country||'')+'"><div class="match-top"><span>'+esc(comp?.name||'Competition')+'</span><span class="tag">'+esc(m.status.toUpperCase())+'</span></div><div class="teams"><div class="team"><div class="crest">⚽</div>'+esc(home.name)+'</div><div class="versus">'+score+'</div><div class="team"><div class="crest">⚽</div>'+esc(away.name)+'</div></div><div class="match-foot"><span>'+esc(dateText(m.kickoff_at))+'</span><span>'+esc(m.venue||comp?.name||'')+'</span></div></article>'}).join(''):'<div class="notice">No verified fixtures or results have been published yet. The admin team can add confirmed sports information through the dashboard.</div>'}
+  const newsGrid=document.querySelector('.news-grid');
+  if(newsGrid){newsGrid.innerHTML=articles.length?articles.map(a=>'<article class="news-card">'+(a.cover_image_url?'<img class="news-art" src="'+esc(a.cover_image_url)+'" alt="" loading="lazy">':'<div class="news-art">📰</div>')+'<div class="news-body"><small>'+esc(a.category||'Sports news')+'</small><h3>'+esc(a.title)+'</h3><p>'+esc(a.summary||a.body||'')+'</p></div></article>').join(''):'<div class="notice">No articles have been published yet. Sports stories will appear here when approved and published by the editorial team.</div>'}
+ }catch(e){console.error('YEGNA BET content load error:',e);const grid=document.getElementById('matchGrid');if(grid)grid.innerHTML='<div class="notice">Sports content is temporarily unavailable. Please try again later.</div>'}
+})();
+</script>
+
 </body>
 </html>

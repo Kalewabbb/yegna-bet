@@ -18,7 +18,7 @@
 <div class="topline"><div class="wrap"><span>YEGNA BET SPORTS CENTRE</span><span>Fixtures • Results • Statistics • Sports stories</span></div></div>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="#home" aria-label="Yegna Bet home"><span class="brand-mark">Y</span><span>YEGNA <span>BET</span></span></a>
-<nav class="links" id="navLinks"><a class="active" href="#home">Home</a><a href="#matches">Fixtures</a><a href="#leagues">Competitions</a><a href="#analysis">Analysis</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<nav class="links" id="navLinks"><a class="active" href="#home">Home</a><a href="#matches">Fixtures</a><a href="#leagues">Competitions</a><a href="#teams">Teams</a><a href="#players">Players</a><a href="#analysis">Analysis</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <a class="nav-cta" href="#matches">Explore sports</a><button class="menu" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
 </div></header>
 <main>
@@ -36,6 +36,8 @@
 <section class="section" id="leagues" style="background:#0a192b"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Follow your competition</div><h2>Popular competitions</h2><p>Quick access to major football leagues.</p></div></div><div class="league-grid">
 <div class="league"><div class="league-icon">🏴</div><div><b>Premier League</b><small>England</small></div></div><div class="league"><div class="league-icon">🇪🇸</div><div><b>La Liga</b><small>Spain</small></div></div><div class="league"><div class="league-icon">🇮🇹</div><div><b>Serie A</b><small>Italy</small></div></div><div class="league"><div class="league-icon">🇩🇪</div><div><b>Bundesliga</b><small>Germany</small></div></div><div class="league"><div class="league-icon">🇫🇷</div><div><b>Ligue 1</b><small>France</small></div></div><div class="league"><div class="league-icon">🌍</div><div><b>Champions League</b><small>Europe</small></div></div><div class="league"><div class="league-icon">🇪🇹</div><div><b>Ethiopian Premier League</b><small>Ethiopia</small></div></div><div class="league"><div class="league-icon">🌐</div><div><b>International</b><small>National teams</small></div></div>
 </div></div></section>
+<section class="section" id="teams" style="background:#0a192b"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Club directory</div><h2>Teams</h2><p>Explore published team profiles.</p></div></div><div class="feature-grid" id="publicTeams"><div class="notice">Loading teams…</div></div></div></section>
+<section class="section" id="players"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Player directory</div><h2>Players</h2><p>Discover player profiles published by our editors.</p></div></div><div class="feature-grid" id="publicPlayers"><div class="notice">Loading players…</div></div></div></section>
 <section class="section analysis" id="analysis"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Beyond the score</div><h2>Analysis & sports stories</h2><p>Explore the ideas, people and moments that shape the game.</p></div></div><div class="news-grid">
 <article class="news-card"><div class="news-art">⚽</div><div class="news-body"><small>Match analysis</small><h3>How tactical systems shape modern football</h3><p>Explore pressing, possession, transitions and the decisions teams make on the pitch.</p></div></article>
 <article class="news-card"><div class="news-art">📊</div><div class="news-body"><small>Statistics</small><h3>Understanding the numbers behind a performance</h3><p>A beginner-friendly look at possession, shots, expected goals and other match metrics.</p></div></article>
@@ -62,17 +64,20 @@ document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDe
  const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const dateText=v=>{if(!v)return 'Time to be confirmed';const d=new Date(v);return isNaN(d)?'Time to be confirmed':d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})};
  try{
-  const [compsR,teamsR,matchesR,articlesR]=await Promise.all([
+  const [compsR,teamsR,playersR,matchesR,articlesR]=await Promise.all([
    api.from('competitions').select('id,name,country,season').eq('is_published',true).order('name'),
-   api.from('teams').select('id,name,country,competition_id').eq('is_published',true).order('name'),
+   api.from('teams').select('id,name,country,competition_id,description,logo_url').eq('is_published',true).order('name'),
+   api.from('players').select('id,team_id,full_name,position,nationality,shirt_number,photo_url,biography').eq('is_published',true).order('full_name').limit(60),
    api.from('matches').select('id,competition_id,home_team_id,away_team_id,kickoff_at,status,home_score,away_score,venue').eq('is_published',true).order('kickoff_at',{ascending:true}).limit(30),
    api.from('articles').select('id,title,category,summary,body,cover_image_url,published_at,slug').eq('status','published').order('published_at',{ascending:false}).limit(6)
   ]);
-  for(const r of [compsR,teamsR,matchesR,articlesR])if(r.error)throw r.error;
-  const comps=compsR.data||[],teams=teamsR.data||[],matches=matchesR.data||[],articles=articlesR.data||[];
-  const compMap=new Map(comps.map(x=>[x.id,x])),teamMap=new Map(teams.map(x=>[x.id,x]));
+  for(const r of [compsR,teamsR,playersR,matchesR,articlesR])if(r.error)throw r.error;
+  const comps=compsR.data||[],teams=teamsR.data||[],players=playersR.data||[],matches=matchesR.data||[],articles=articlesR.data||[];
+  const compMap=new Map(comps.map(x=>[x.id,x])),teamMap=new Map(teams.map(x=>[x.id,x]));const relationLabelPublic=id=>teamMap.get(id)?.name||'';
   const leagueGrid=document.querySelector('.league-grid');
   if(leagueGrid){leagueGrid.innerHTML=comps.length?comps.map(x=>'<div class="league"><div class="league-icon">🏆</div><div><b>'+esc(x.name)+'</b><small>'+esc([x.country,x.season].filter(Boolean).join(' · '))+'</small></div></div>').join():'<div class="notice">No competitions have been published yet. Check back soon.</div>'}
+  const teamGrid=document.getElementById('publicTeams');if(teamGrid)teamGrid.innerHTML=teams.length?teams.map(t=>'<article class="feature">'+(t.logo_url?'<img src="'+esc(t.logo_url)+'" alt="" style="width:52px;height:52px;object-fit:contain" loading="lazy">':'<div class="feature-icon">⚽</div>')+'<h3>'+esc(t.name)+'</h3><p>'+esc([t.country,compMap.get(t.competition_id)?.name].filter(Boolean).join(' · '))+'</p><p>'+esc(t.description||'Team profile')+'</p></article>').join(''):'<div class="notice">No team profiles have been published yet.</div>';
+  const playerGrid=document.getElementById('publicPlayers');if(playerGrid)playerGrid.innerHTML=players.length?players.map(p=>'<article class="feature">'+(p.photo_url?'<img src="'+esc(p.photo_url)+'" alt="" style="width:62px;height:62px;border-radius:50%;object-fit:cover" loading="lazy">':'<div class="feature-icon">👤</div>')+'<h3>'+esc(p.full_name)+'</h3><p>'+esc([p.position,p.nationality,p.shirt_number?'#'+p.shirt_number:'',relationLabelPublic(p.team_id)].filter(Boolean).join(' · '))+'</p><p>'+esc(p.biography||'Player profile')+'</p></article>').join(''):'<div class="notice">No player profiles have been published yet.</div>';
   const matchGrid=document.getElementById('matchGrid');
   const filterBar=document.querySelector('.toolbar');
   if(filterBar){const countries=[...new Set(matches.map(m=>compMap.get(m.competition_id)?.country).filter(Boolean))];filterBar.innerHTML='<button class="filter active" data-live-filter="all">All</button>'+countries.map(x=>'<button class="filter" data-live-filter="'+esc(x)+'">'+esc(x)+'</button>').join();filterBar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{filterBar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');matchGrid.querySelectorAll('.match').forEach(card=>card.classList.toggle('hidden',b.dataset.liveFilter!=='all'&&card.dataset.country!==b.dataset.liveFilter))}))}

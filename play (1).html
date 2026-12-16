@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="YEGNA BET play area: live scores, match odds and virtual Birr predictions. No real money.">
+  <meta name="color-scheme" content="dark">
+  <title>YEGNA BET | Play</title>
+  <style>
+    :root {
+      --navy: #071426; --navy-2: #10233b; --gold: #e8bc50; --white: #fff;
+      --muted: #aab8ca; --panel: #132943; --line: rgba(255,255,255,.12);
+      --good: #5fd08a; --bad: #ff8a80; --live: #ff5a4e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--white); background: var(--navy); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .container { width: min(1120px, 94%); margin: auto; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(7,20,38,.97); border-bottom: 1px solid var(--line); }
+    .nav { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-size: 1.35rem; font-weight: 900; letter-spacing: 1.5px; }
+    .brand span, .gold { color: var(--gold); }
+    .nav a.back { color: var(--muted); font-size: .94rem; }
+    .nav a.back:hover { color: var(--gold); }
+    .banner { background: rgba(232,188,80,.12); border-bottom: 1px solid rgba(232,188,80,.45); padding: 10px 0; font-size: .92rem; }
+    .banner strong { color: var(--gold); }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 28px 0 6px; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; padding-bottom: 40px; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--navy); color: var(--white); font-size: 1rem; }
+    button { font: inherit; cursor: pointer; border-radius: 7px; padding: 11px 16px; font-weight: 800; border: 1px solid var(--gold); background: var(--gold); color: var(--navy); }
+    button.ghost { background: transparent; color: var(--white); border-color: var(--line); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .row > button { flex: 1; }
+    .balance { font-size: 2.2rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
+    .msg { min-height: 1.4em; margin: 10px 0 0; font-size: .95rem; }
+    .msg.ok { color: var(--good); } .msg.err { color: var(--bad); }
+    .match { border-bottom: 1px solid var(--line); padding: 14px 0; }
+    .match:last-child { border-bottom: 0; }
+    .meta { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--muted); }
+    .badge-live { color: var(--live); font-weight: 800; }
+    .teams { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 6px 0 10px; font-weight: 700; font-size: 1.05rem; }
+    .score { color: var(--gold); font-size: 1.3rem; white-space: nowrap; }
+    .odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .odds button { background: var(--navy-2); color: var(--white); border-color: var(--line); display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+    .odds button b { color: var(--gold); }
+    .odds button[aria-pressed="true"] { border-color: var(--gold); background: rgba(232,188,80,.18); }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+    .list li:last-child { border-bottom: 0; }
+    .won { color: var(--good); } .lost { color: var(--bad); }
+    footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: .88rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: no-preference) { .badge-live::before { content: "● "; animation: pulse 1.4s ease-in-out infinite; } }
+    @keyframes pulse { 50% { opacity: .25; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">YEGNA <span>BET</span></a>
+      <a class="back" href="index.html">Back to home</a>
+    </div>
+  </header>
+  <div class="banner" role="note">
+    <div class="container"><strong>Virtual Birr (ETB) only.</strong> The amounts on this page are play numbers. They have no cash value, are not linked to any bank or payment account, and cannot be withdrawn as real money.</div>
+  </div>
+
+  <div class="container">
+    <h1>Live scores and predictions</h1>
+    <p class="muted">Follow matches, then use your virtual ETB to make predictions.</p>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+    <div class="layout">
+      <aside class="stack">
+        <section class="card" id="authBox">
+          <h2>Sign in to play</h2>
+          <form id="authForm" novalidate>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" required>
+            <label for="password">Password (8 characters or more)</label>
+            <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+            <div class="row">
+              <button type="submit" id="signIn">Sign in</button>
+              <button type="button" class="ghost" id="signUp">Create account</button>
+            </div>
+            <div class="row"><button type="button" class="ghost" id="reset">Reset password by email</button></div>
+          </form>
+        </section>
+
+        <section class="card" id="walletBox" hidden>
+          <h2>My wallet</h2>
+          <div class="balance"><span id="balance">0.00</span> <small>ETB</small></div>
+          <p class="muted" style="margin:4px 0 0;font-size:.85rem">Virtual balance, no cash value.</p>
+          <label for="amount">Amount (ETB)</label>
+          <input id="amount" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric">
+          <div class="row">
+            <button type="button" id="deposit">Deposit</button>
+            <button type="button" class="ghost" id="withdraw">Withdraw</button>
+          </div>
+          <div class="row"><button type="button" class="ghost" id="signOut">Sign out</button></div>
+        </section>
+
+        <section class="card" id="slipBox" hidden>
+          <h2>Prediction slip</h2>
+          <p id="slipText" class="muted" style="margin:0"></p>
+          <label for="stake">Stake (ETB)</label>
+          <input id="stake" type="number" min="1" max="5000" step="1" value="100" inputmode="numeric">
+          <p id="slipReturn" class="muted" style="margin:8px 0 0"></p>
+          <div class="row">
+            <button type="button" id="place">Place prediction</button>
+            <button type="button" class="ghost" id="clearSlip">Clear</button>
+          </div>
+        </section>
+      </aside>
+
+      <div class="stack">
+        <section class="card">
+          <h2>Matches</h2>
+          <div id="matchList" aria-live="polite"><p class="muted">Loading matches…</p></div>
+        </section>
+        <section class="card" id="mineBox" hidden>
+          <h2>My predictions</h2>
+          <ul class="list" id="predList"></ul>
+        </section>
+        <section class="card" id="txBox" hidden>
+          <h2>Wallet history</h2>
+          <ul class="list" id="txList"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">YEGNA BET play area uses virtual ETB only. It does not accept real money, deposits, withdrawals or wagers. Scores and odds can change; verify with official sources.</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    // These two values are public by design; Row Level Security protects the data.
+    var SB_URL = 'https://upteuxhuzejrdvewynsp.supabase.co';
+    var SB_KEY = 'sb_publishable_nEnUm7vh8cJjgLE3GX1fOw_G0tVh-Wv';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var sb = null;
+    try { sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
+    var user = null, slip = null, matches = [];
+
+    function fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function say(text, kind) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg ' + (kind || ''); }
+    function h(tag, attrs) {
+      var e = document.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) {
+        var v = attrs[k];
+        if (v === false || v == null) return;
+        if (k === 'class') e.className = v;
+        else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v === true ? '' : v);
+      });
+      for (var i = 2; i < arguments.length; i++) {
+        var kids = [].concat(arguments[i]);
+        kids.forEach(function (c) {
+          if (c == null || c === false) return;
+          e.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+        });
+      }
+      return e;
+    }
+    function when(iso) {
+      return new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    function oddsOf(m) { return Array.isArray(m.match_odds) ? m.match_odds[0] : m.match_odds; }
+    function isOpen(m) { return m.status === 'scheduled' && new Date(m.kickoff_at) > new Date(); }
+    function nm(t) { return t && t.name ? t.name : 'TBC'; }
+
+    function renderAuth() {
+      $('authBox').hidden = !!user;
+      $('walletBox').hidden = !user;
+      $('mineBox').hidden = !user;
+      $('txBox').hidden = !user;
+      if (!user) { slip = null; renderSlip(); }
+    }
+
+    async function loadWallet() {
+      if (!user || !sb) return;
+      var w = await sb.from('wallets').select('balance').maybeSingle();
+      $('balance').textContent = fmt(w.data ? w.data.balance : 0);
+      var t = await sb.from('wallet_transactions').select('type,amount,balance_after,created_at').order('created_at', { ascending: false }).limit(10);
+      var ul = $('txList'); ul.textContent = '';
+      var labels = { add: 'Deposit', remove: 'Withdraw', stake: 'Stake', payout: 'Payout', refund: 'Refund' };
+      var rows = (t.data || []);
+      if (!rows.length) ul.appendChild(h('li', {}, h('span', { class: 'muted' }, 'No wallet activity yet.')));
+      rows.forEach(function (r) {
+        var plus = r.type === 'add' || r.type === 'payout' || r.type === 'refund';
+        ul.appendChild(h('li', {}, h('span', {}, labels[r.type] || r.type, ' ', h('span', { class: 'muted' }, when(r.created_at))),
+          h('span', { class: plus ? 'won' : '' }, (plus ? '+' : '-') + fmt(r.amount))));
+      });
+    }
+
+    async function loadMine() {
+      if (!user || !sb) return;
+      var p = await sb.from('predictions')
+        .select('pick,stake,odds,status,payout,created_at,matches(home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name))')
+        .order('created_at', { ascending: false }).limit(20);
+      var ul = $('predList'); ul.textContent = '';
+      var rows = p.data || [];
+      if (!rows.length) ul.appendChild(h('li', {}, h('span', { class: 'muted' }, 'No predictions yet. Pick a result on any open match.')));
+      var pickName = { home: 'Home win', draw: 'Draw', away: 'Away win' };
+      rows.forEach(function (r) {
+        var mt = r.matches || {};
+        var res = r.status === 'won' ? 'Won +' + fmt(r.payout) : r.status === 'lost' ? 'Lost' : r.status === 'void' ? 'Refunded' : 'Pending';
+        ul.appendChild(h('li', {}, h('span', {}, nm(mt.home) + ' vs ' + nm(mt.away), h('br'), h('span', { class: 'muted' }, pickName[r.pick] + ' at ' + fmt(r.odds) + ', stake ' + fmt(r.stake))),
+          h('span', { class: r.status === 'won' ? 'won' : r.status === 'lost' ? 'lost' : 'muted' }, res)));
+      });
+    }
+
+    async function loadMatches() {
+      if (!sb) { $('matchList').textContent = 'Could not load the data service. Check your connection and reload.'; return; }
+      var r = await sb.from('matches')
+        .select('id,kickoff_at,status,home_score,away_score,venue,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name),competitions(name),match_odds(home_odds,draw_odds,away_odds,source)')
+        .order('kickoff_at', { ascending: true }).limit(60);
+      if (r.error) { $('matchList').textContent = 'Could not load matches. Check your connection and try again.'; return; }
+      matches = r.data || [];
+      renderMatches();
+    }
+
+    function renderMatches() {
+      var box = $('matchList'); box.textContent = '';
+      if (!matches.length) { box.appendChild(h('p', { class: 'muted' }, 'No matches published yet. Fixtures and live scores will appear here as soon as they are added.')); return; }
+      matches.forEach(function (m) {
+        var o = oddsOf(m), open = isOpen(m);
+        var statusEl = m.status === 'live' ? h('span', { class: 'badge-live' }, 'LIVE')
+          : m.status === 'finished' ? h('span', {}, 'Full time')
+          : m.status === 'scheduled' ? h('span', {}, when(m.kickoff_at))
+          : h('span', {}, m.status.charAt(0).toUpperCase() + m.status.slice(1));
+        var hasScore = m.home_score != null && m.away_score != null;
+        var card = h('div', { class: 'match' },
+          h('div', { class: 'meta' }, h('span', {}, m.competitions && m.competitions.name ? m.competitions.name : 'Football'), statusEl),
+          h('div', { class: 'teams' }, h('span', {}, nm(m.home) + ' vs ' + nm(m.away)), hasScore ? h('span', { class: 'score' }, m.home_score + ' - ' + m.away_score) : null));
+        if (o) {
+          var opts = [['home', '1', o.home_odds], ['draw', 'X', o.draw_odds], ['away', '2', o.away_odds]];
+          var wrap = h('div', { class: 'odds' });
+          opts.forEach(function (x) {
+            var pressed = slip && slip.id === m.id && slip.pick === x[0];
+            wrap.appendChild(h('button', {
+              type: 'button', 'aria-pressed': pressed ? 'true' : 'false', disabled: !(user && open),
+              'aria-label': (x[0] === 'home' ? 'Home win' : x[0] === 'draw' ? 'Draw' : 'Away win') + ' at ' + fmt(x[2]),
+              onclick: function () { setSlip(m, x[0], x[2]); }
+            }, x[1], h('b', {}, fmt(x[2]))));
+          });
+          card.appendChild(wrap);
+          card.appendChild(h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:.78rem' }, o.source === 'bookmaker' ? 'Bookmaker odds, shown for information. You play with virtual ETB only.' : 'Play odds (no bookmaker odds available yet). Virtual ETB only.'));
+          if (!user && open) card.appendChild(h('p', { class: 'muted', style: 'margin:8px 0 0;font-size:.85rem' }, 'Sign in to make a prediction.'));
+        }
+        box.appendChild(card);
+      });
+    }
+
+    function setSlip(m, pick, odds) {
+      slip = { id: m.id, pick: pick, odds: odds, title: nm(m.home) + ' vs ' + nm(m.away) };
+      renderSlip(); renderMatches();
+    }
+    function renderSlip() {
+      $('slipBox').hidden = !slip;
+      if (!slip) return;
+      var name = { home: 'Home win', draw: 'Draw', away: 'Away win' }[slip.pick];
+      $('slipText').textContent = slip.title + ': ' + name + ' at ' + fmt(slip.odds);
+      updateReturn();
+    }
+    function updateReturn() {
+      if (!slip) return;
+      var s = parseFloat($('stake').value);
+      $('slipReturn').textContent = s > 0 ? 'Possible return: ' + fmt(s * slip.odds) + ' ETB (virtual)' : '';
+    }
+
+    function friendly(e) { return (e && e.message) ? e.message : 'Something went wrong. Please try again.'; }
+
+    async function adjust(type) {
+      var n = parseFloat($('amount').value);
+      if (!(n > 0) || n > 10000) { say('Enter an amount between 1 and 10,000.', 'err'); return; }
+      var r = await sb.rpc('wallet_adjust', { p_type: type, p_amount: n });
+      if (r.error) { say(friendly(r.error), 'err'); return; }
+      say((type === 'add' ? 'Deposited ' : 'Withdrew ') + fmt(n) + ' virtual ETB. New balance: ' + fmt(r.data) + '.', 'ok');
+      loadWallet();
+    }
+
+    async function place() {
+      if (!slip) return;
+      var s = parseFloat($('stake').value);
+      if (!(s > 0) || s > 5000) { say('Enter a stake between 1 and 5,000.', 'err'); return; }
+      var r = await sb.rpc('place_prediction', { p_match_id: slip.id, p_pick: slip.pick, p_stake: s });
+      if (r.error) { say(friendly(r.error), 'err'); return; }
+      say('Prediction placed. Good luck!', 'ok');
+      slip = null; renderSlip(); renderMatches(); loadWallet(); loadMine();
+    }
+
+    function creds() {
+      var email = $('email').value.trim(), pw = $('password').value;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('Enter a valid email address.', 'err'); return null; }
+      return { email: email, password: pw };
+    }
+
+    async function refresh() {
+      var s = await sb.auth.getSession();
+      user = s.data && s.data.session ? s.data.session.user : null;
+      renderAuth();
+      await loadMatches();
+      loadWallet(); loadMine();
+    }
+
+    function wire() {
+      $('authForm').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var c = creds(); if (!c) return;
+        var r = await sb.auth.signInWithPassword(c);
+        if (r.error) say('Could not sign in: ' + friendly(r.error), 'err'); else say('Signed in.', 'ok');
+      });
+      $('signUp').addEventListener('click', async function () {
+        var c = creds(); if (!c) return;
+        if (c.password.length < 8) { say('Use a password with at least 8 characters.', 'err'); return; }
+        var r = await sb.auth.signUp(c);
+        if (r.error) say('Could not create account: ' + friendly(r.error), 'err');
+        else say(r.data && r.data.session ? 'Account created. You are signed in.' : 'Account created. Check your email to confirm it, then sign in.', 'ok');
+      });
+      $('reset').addEventListener('click', async function () {
+        var email = $('email').value.trim();
+        if (!email) { say('Enter your email first.', 'err'); return; }
+        var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
+        if (r.error) say(friendly(r.error), 'err'); else say('If that email has an account, a reset link is on its way.', 'ok');
+      });
+      $('signOut').addEventListener('click', async function () { await sb.auth.signOut(); say('Signed out.', 'ok'); });
+      $('deposit').addEventListener('click', function () { adjust('add'); });
+      $('withdraw').addEventListener('click', function () { adjust('remove'); });
+      $('place').addEventListener('click', place);
+      $('clearSlip').addEventListener('click', function () { slip = null; renderSlip(); renderMatches(); });
+      $('stake').addEventListener('input', updateReturn);
+      sb.auth.onAuthStateChange(function () { setTimeout(refresh, 0); });
+      setInterval(function () { if (!document.hidden) loadMatches(); }, 30000);
+    }
+
+    if (!sb) { $('matchList').textContent = 'Could not load the data service. Check your connection and reload.'; $('authBox').hidden = true; }
+    else { wire(); refresh(); }
+  })();
+  </script>
+</body>
+</html>
